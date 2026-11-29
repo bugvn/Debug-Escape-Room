@@ -52,6 +52,7 @@ const RemediateSettings = (() => {
     document.getElementById('rs-crt').style.display = s.crt ? 'block' : 'none';
     document.getElementById('rs-vignette').style.display = s.vignette ? 'block' : 'none';
     listeners.forEach((fn) => fn(s));
+    document.dispatchEvent(new CustomEvent('remediate:settings', { detail: s }));
   }
 
   addEventListener('storage', (e) => { if (e.key === KEY) apply(); });
