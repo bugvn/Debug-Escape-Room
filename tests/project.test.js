@@ -12,7 +12,7 @@ const ROOT = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 const ls = (d, ext) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith(ext));
-const PAGES = ls('.', '.html');
+const PAGES = ls('.', '.html').filter((p) => !p.endsWith('.old.html'));
 const JS_FILES = ls('js', '.js');
 
 const { PUZZLE_BANK, LEVELS, CATEGORIES, SPOT_CATEGORY, themePuzzle } = require('../js/puzzles.js');
