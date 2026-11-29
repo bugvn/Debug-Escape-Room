@@ -95,6 +95,7 @@
 <script src="js/supabase-config.js"></script>
 <script src="js/score.js"></script>
 <script src="js/puzzles.js"></script>
+<script src="js/dashboard.js"></script>
 <script src="js/ambient-music.js"></script>
 <script src="js/shared-settings.js"></script>
 <script>
@@ -137,17 +138,10 @@
   if (!sessions.length) { $('empty').classList.remove('hidden'); return; }
   $('content').classList.remove('hidden');
 
-  const bySession = {};
-  allSubs.forEach(x => (bySession[x.session_id] = bySession[x.session_id] || []).push(x));
-  const rows = sessions.map((s, i) => {
-    const subs = bySession[s.id] || [];
-    const score = scoreOf(s, subs);
-    return { s, n: i + 1, score, rank: RANKS.find(r => score >= r[0])[1], took: s.elapsed_sec };
-  });
-
+  const dashboard = DashboardData.buildDashboardData(sessions, allSubs);
+  const { history, done, scoreTrend, submissions: subm, accuracy, mistakes } = dashboard;
   // A game that is still 'in_progress' (tab closed before it ended) has no result yet: keep it in the history,
   // but leave it out of every number, or it counts as 0 solved / 0 points and drags the averages down.
-  const done = rows.filter(r => r.s.result !== 'in_progress');
   if (!done.length) {
     $('content').classList.add('hidden');
     const e = $('empty'); e.classList.remove('hidden');
@@ -157,8 +151,6 @@
 
   /* ----- KPIs ----- */
   const wins = done.filter(r => r.s.result === 'won');
-  const subm = submitsOf(allSubs);   // accuracy = submits only
-  const good = subm.filter(x => x.is_correct).length;
   const best = done.reduce((a, b) => (b.score > a.score ? b : a));
   const avgTime = wins.length ? wins.reduce((a, r) => a + r.took, 0) / wins.length : null;
   $('kGames').textContent = done.length;
@@ -167,20 +159,20 @@
   $('kWinsSub').textContent = pct(wins.length, done.length) + '% win rate';
   $('kBest').textContent = best.score;
   $('kBestSub').textContent = 'Rank ' + best.rank + ' · game #' + best.n;
-  $('kAcc').textContent = subm.length ? pct(good, subm.length) + '%' : '--';
-  $('kAccSub').textContent = good + ' / ' + subm.length + ' submits';
+  $('kAcc').textContent = accuracy.total ? accuracy.percent + '%' : '--';
+  $('kAccSub').textContent = accuracy.correct + ' / ' + accuracy.total + ' submits';
   $('kTime').textContent = avgTime == null ? '--' : mmss(avgTime);
   $('kTimeSub').textContent = avgTime == null ? 'No escapes yet' : 'Escaped games';
 
   /* ----- score trend (inline SVG) ----- */
   (function () {
-    const last = done.slice(-20), W = 560, H = 220, L = 34, R = 12, T = 12, B = 28;
+    const last = scoreTrend, W = 560, H = 220, L = 34, R = 12, T = 12, B = 28;
     const x = i => last.length === 1 ? (L + W - R) / 2 : L + i * (W - L - R) / (last.length - 1);
     const y = v => T + (H - T - B) * (1 - v / 100);
     let g = '';
     [0, 25, 50, 75, 100].forEach(v => { g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${v}</text>`; });
     const pts = last.map((r, i) => x(i) + ',' + y(r.score)).join(' ');
-    const dots = last.map((r, i) => `<circle class="dot ${r.s.result === 'won' ? 'dot--win' : ''}" cx="${x(i)}" cy="${y(r.score)}" r="5"><title>Game #${r.n}: ${r.score} pts</title></circle>`).join('');
+    const dots = last.map((r, i) => `<circle class="dot ${r.result === 'won' ? 'dot--win' : ''}" cx="${x(i)}" cy="${y(r.score)}" r="5"><title>Game #${r.n}: ${r.score} pts</title></circle>`).join('');
     const labs = last.map((r, i) => (last.length <= 10 || i % 2 === 0) ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle">#${r.n}</text>` : '').join('');
     $('trend').innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Score per game">${g}${last.length > 1 ? `<polyline class="line" points="${pts}"/>` : ''}${dots}${labs}</svg>`;
   })();
@@ -201,12 +193,10 @@
     : '<p class="empty-note">No submissions yet.</p>';
 
   /* ----- mistakes ----- */
-  const tags = {};
-  subm.filter(x => !x.is_correct).forEach(x => { const k = x.mistake_tag || 'Other'; tags[k] = (tags[k] || 0) + 1; });
-  const tk = Object.keys(tags).sort((a, b) => tags[b] - tags[a]), tmax = Math.max(1, ...tk.map(k => tags[k]));
-  $('mistakeBars').innerHTML = tk.length ? tk.map(k => `
-    <div><div class="bar__head"><span class="bar__name">${esc(k)}</span><span class="bar__val bar__val--bad">${tags[k]} ${tags[k] === 1 ? 'hit' : 'hits'}</span></div>
-    <div class="bar__track"><div class="bar__fill bar__fill--bad" style="width:${pct(tags[k], tmax)}%"></div></div></div>`).join('')
+  const tmax = Math.max(1, ...mistakes.map(mistake => mistake.count));
+  $('mistakeBars').innerHTML = mistakes.length ? mistakes.map(({ category, count }) => `
+    <div><div class="bar__head"><span class="bar__name">${esc(category)}</span><span class="bar__val bar__val--bad">${count} ${count === 1 ? 'hit' : 'hits'}</span></div>
+    <div class="bar__track"><div class="bar__fill bar__fill--bad" style="width:${pct(count, tmax)}%"></div></div></div>`).join('')
     : '<p class="empty-note">No mistakes logged. Clean runs.</p>';
 
   /* ----- progress check ----- */
@@ -222,11 +212,11 @@
     <div><div class="bar__head"><span class="bar__name">Avg hints used</span><span class="bar__val">${avgHints.toFixed(1)} / 3</span></div>
     <div class="bar__track"><div class="bar__fill bar__fill--lav" style="width:${pct(avgHints, 3)}%"></div></div></div>
     <div><div class="bar__head"><span class="bar__name">Score trend</span><span class="bar__val">${esc(trendLine)}</span></div></div>
-    ${tk.length ? `<div><div class="bar__head"><span class="bar__name">Focus next</span><span class="bar__val bar__val--bad">${esc(tk[0])}</span></div></div>` : ''}`;
+    ${mistakes.length ? `<div><div class="bar__head"><span class="bar__name">Focus next</span><span class="bar__val bar__val--bad">${esc(mistakes[0].category)}</span></div></div>` : ''}`;
 
   /* ----- history ----- */
   const RES = { won: 'Escaped', left: 'Left', in_progress: 'Unfinished' };
-  $('history').innerHTML = rows.slice().reverse().map(r => `
+  $('history').innerHTML = history.map(r => `
     <tr>
       <td>${r.n}</td>
       <td>${new Date(r.s.created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</td>
