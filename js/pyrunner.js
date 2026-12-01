@@ -76,3 +76,6 @@ function createPyRunner(hooks) {
     run(code) { const p = chain.then(() => runOnce(code)); chain = p.catch(() => {}); return p; }
   };
 }
+
+// Lets tests require() this file in Node. In the browser `module` does not exist, so nothing changes.
+if (typeof module !== 'undefined' && module.exports) module.exports = { createPyRunner, PY_TIMEOUT_MS, PY_VERSION };
