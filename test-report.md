@@ -1,6 +1,6 @@
 # REMEDIATE test report
 
-Run: 2026-12-01 11:29:01 UTC  
+Run: 2026-12-01 11:30:40 UTC  
 Command: `node tools/run-tests.js`
 
 ## Summary
