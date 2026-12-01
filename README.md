@@ -146,9 +146,12 @@ The game stores accounts and game history in Supabase.
 ### Checking that everything works
 
 ```
+npm run test:unit  # focused unit tests, including submission validation and Python worker behavior
 npm test          # runs all the tests
 npm run check     # syntax checks + tests + real-Python check of every puzzle
 ```
+
+The unit tests cover the submission form's empty, required-function and 500-character checks. Python runner tests use a fake worker to check output, Python errors, timeouts, startup failures and restarts.
 
 `npm run check` needs Node.js and Python 3.
 

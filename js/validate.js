@@ -2,6 +2,15 @@
 // Each rule returns an error message, or '' when the value is fine. Moved unchanged out of js/login.js.
 // mode = 'login' | 'create' | 'reset'
 
+const SUBMISSION_MAX_CHARS = 500;
+
+function validateSubmission(v, needDef) {
+  if (v.trim() === '') return { title:'SUBMISSION IS EMPTY', badge:'REQUIRED FIELD', text:'Your submission is empty. Write your fix in the form before submitting.' };
+  if (needDef && !new RegExp('def\\s+' + needDef + '\\s*\\(').test(v)) return { title:'FUNCTION NOT FOUND', badge:'INVALID FORMAT', text:'Your code must define the function, starting with: def ' + needDef + '(' };
+  if (v.length > SUBMISSION_MAX_CHARS) return { title:'CODE IS TOO LONG', badge:'LENGTH LIMIT', text:`Your code is ${v.length} characters. The limit is ${SUBMISSION_MAX_CHARS}.` };
+  return null;
+}
+
 function validateEmail(v, mode) {
   v = String(v == null ? '' : v).trim();
   if (!v) return mode === 'login'
@@ -31,4 +40,4 @@ function validateName(v) {
   return '';
 }
 
-if (typeof module !== 'undefined') module.exports = { validateEmail, validatePassword, validateName };
+if (typeof module !== 'undefined') module.exports = { validateSubmission, validateEmail, validatePassword, validateName };
