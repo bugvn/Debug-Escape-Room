@@ -75,21 +75,36 @@ UNI-073,Unit,"UT-A3 parseCSV reads Windows CRLF line endings",analytics-extra.te
 UNI-074,Unit,"UT-A3 parseCSV: header only gives no rows, empty text gives no rows",analytics-extra.test.js,PASS
 UNI-075,Unit,"UT-A4 level filter narrows every number",analytics-extra.test.js,PASS
 UNI-076,Unit,"UT-A8 same seed gives same data; analysis and report run end to end",analytics-extra.test.js,PASS
-UNI-077,Unit,"UT-E1 empty submission is rejected with the existing required-field message",submission.test.js,PASS
-UNI-078,Unit,"UT-E2 submission accepts 500 characters and rejects 501",submission.test.js,PASS
-UNI-079,Unit,"UT-E3 required function definition is enforced only when requested",submission.test.js,PASS
-UNI-080,Unit,"wiring: game-room loads validate.js before calling the extracted submission validator",submission.test.js,PASS
-UNI-081,Unit,"timeout constant is 5000 ms",pyrunner.test.js,PASS
-UNI-082,Unit,"UT-E4: worker returns print output -> run() resolves with { out } and no err",pyrunner.test.js,PASS
-UNI-083,Unit,"UT-E5: worker returns a Python error -> run() resolves with { err } and the message",pyrunner.test.js,PASS
-UNI-084,Unit,"UT-E6: worker never replies -> TimeoutError after 5000 ms, old worker terminated, new one started",pyrunner.test.js,PASS
-UNI-085,Unit,"UT-E7: worker cannot be created -> failed is true and run() resolves with { sys }",pyrunner.test.js,PASS
-UNI-086,Unit,"UT-E7: worker reports a fatal load error -> failed is true and run() resolves with { sys }",pyrunner.test.js,PASS
-UNI-087,Unit,"UT-E7: a run waiting for Python gets { sys } as soon as loading fails",pyrunner.test.js,PASS
-UNI-088,Unit,"UT-E8: onChange is never called synchronously while the runner is being created",pyrunner.test.js,PASS
-UNI-089,Unit,"UT-E8: restart() terminates the old worker, ready stays false until the new worker is ready, onChange fires",pyrunner.test.js,PASS
-UNI-090,Unit,"UT-E8: onChange also fires when loading fails, and restart() clears the failure",pyrunner.test.js,PASS
-UNI-091,Unit,"UT-E8: the runner works without any hooks",pyrunner.test.js,PASS
+UNI-077,Unit,"UT-M1 settings defaults include audio, display, gameplay, and OS motion preference",mainmenu.test.js,PASS
+UNI-078,Unit,"UT-M2 settings merge saved values and nested keys, and invalid JSON falls back safely",mainmenu.test.js,PASS
+UNI-079,Unit,"UT-M3 settings apply calls onChange listeners and dispatches the settings event",mainmenu.test.js,PASS
+UNI-080,Unit,"UT-M4 shared settings load/apply, save drafts, and discard unsaved drafts",mainmenu.test.js,PASS
+UNI-081,Unit,"UT-M5 remember-me chooses a store and clears sb-* keys from the inactive store",mainmenu.test.js,PASS
+UNI-082,Unit,"UT-M6 pageUrl resolves the game room beside the current page URL",mainmenu.test.js,PASS
+UNI-083,Unit,"UT-M7 local lesson completion is scoped to the matching player ID",mainmenu.test.js,PASS
+UNI-084,Unit,"UT-M8 play routing handles new, promoted, completed, missing, and failed account data",mainmenu.test.js,PASS
+UNI-085,Unit,"UT-M9 ambient mute state persists as true/false strings and audio can start",mainmenu.test.js,PASS
+UNI-086,Unit,"UT-M10 header markup and hydration reflect signed-out, signed-in, admin, and analytics states",mainmenu.test.js,PASS
+UNI-087,Unit,"UT-B1 history is newest first, numbered chronologically, and scored/ranked per game",dashboard.test.js,PASS
+UNI-088,Unit,"UT-B2 score trend is chronological and accuracy ignores Run Test rows",dashboard.test.js,PASS
+UNI-089,Unit,"UT-B3 mistake breakdown maps wrong submits to categories and sorts worst first",dashboard.test.js,PASS
+UNI-090,Unit,"UT-B4 empty dashboard data has clean zero values without NaN",dashboard.test.js,PASS
+UNI-091,Unit,"dashboard page loads the dashboard helper after its score and puzzle dependencies",dashboard.test.js,PASS
+UNI-092,Unit,"UT-E1 empty submission is rejected with the existing required-field message",submission.test.js,PASS
+UNI-093,Unit,"UT-E2 submission accepts 500 characters and rejects 501",submission.test.js,PASS
+UNI-094,Unit,"UT-E3 required function definition is enforced only when requested",submission.test.js,PASS
+UNI-095,Unit,"wiring: game-room loads validate.js before calling the extracted submission validator",submission.test.js,PASS
+UNI-096,Unit,"timeout constant is 5000 ms",pyrunner.test.js,PASS
+UNI-097,Unit,"UT-E4: worker returns print output -> run() resolves with { out } and no err",pyrunner.test.js,PASS
+UNI-098,Unit,"UT-E5: worker returns a Python error -> run() resolves with { err } and the message",pyrunner.test.js,PASS
+UNI-099,Unit,"UT-E6: worker never replies -> TimeoutError after 5000 ms, old worker terminated, new one started",pyrunner.test.js,PASS
+UNI-100,Unit,"UT-E7: worker cannot be created -> failed is true and run() resolves with { sys }",pyrunner.test.js,PASS
+UNI-101,Unit,"UT-E7: worker reports a fatal load error -> failed is true and run() resolves with { sys }",pyrunner.test.js,PASS
+UNI-102,Unit,"UT-E7: a run waiting for Python gets { sys } as soon as loading fails",pyrunner.test.js,PASS
+UNI-103,Unit,"UT-E8: onChange is never called synchronously while the runner is being created",pyrunner.test.js,PASS
+UNI-104,Unit,"UT-E8: restart() terminates the old worker, ready stays false until the new worker is ready, onChange fires",pyrunner.test.js,PASS
+UNI-105,Unit,"UT-E8: onChange also fires when loading fails, and restart() clears the failure",pyrunner.test.js,PASS
+UNI-106,Unit,"UT-E8: the runner works without any hooks",pyrunner.test.js,PASS
 INT-001,Integration,"INT-01 brand-new account must see the lecture before the first game",integration/account-flow.test.js,PASS
 INT-002,Integration,"INT-02 after finishing the lecture, the same level goes straight to the game",integration/account-flow.test.js,PASS
 INT-003,Integration,"INT-03 old account (already played, lesson marked seen by migration) is not forced to take the lecture",integration/account-flow.test.js,PASS
