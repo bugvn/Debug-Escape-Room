@@ -10,7 +10,7 @@ const T = (d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.t
 
 const GROUPS = [
   { name: 'Unit', what: 'one function or module at a time (scoring, adaptive rules, anti-cheat, analytics, lesson gate rules, login form rules)',
-    files: ['tests/adaptive.test.js', 'tests/score.test.js', 'tests/integrity.test.js', 'tests/analytics.test.js', 'tests/progress.test.js', 'tests/login.test.js', 'tests/lesson-extra.test.js', 'tests/analytics-extra.test.js', 'tests/submission.test.js', 'tests/pyrunner.test.js'] },
+    files: ['tests/adaptive.test.js', 'tests/score.test.js', 'tests/integrity.test.js', 'tests/analytics.test.js', 'tests/progress.test.js', 'tests/login.test.js', 'tests/lesson-extra.test.js', 'tests/analytics-extra.test.js', 'tests/mainmenu.test.js', 'tests/dashboard.test.js', 'tests/submission.test.js', 'tests/pyrunner.test.js'] },
   { name: 'Integration', what: 'modules working together (account + level + lecture gate, puzzle bank + rules + scoring)', files: T('tests/integration') },
   { name: 'System', what: 'the whole site end to end without a browser (pages, files, links, full player journey, real Python puzzle check)',
     files: ['tests/project.test.js', ...T('tests/system')] }
@@ -33,7 +33,7 @@ for (const g of GROUPS) {
 
 const count = (g, res) => rows.filter((r) => (!g || r.group === g) && (!res || r.result === res)).length;
 const stamp = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-let md = `# REMEDIATE test report\n\nRun: ${stamp}  \nCommand: \`node tools/run-tests.js\`\n\n## Summary\n\n| Level | What it checks | Tests | Passed | Failed | Skipped |\n| --- | --- | ---: | ---: | ---: | ---: |\n`;
+let md = `# REMEDIATE test report\n\nRun: ${stamp}<br>\nCommand: \`node tools/run-tests.js\`\n\n## Summary\n\n| Level | What it checks | Tests | Passed | Failed | Skipped |\n| --- | --- | ---: | ---: | ---: | ---: |\n`;
 for (const g of GROUPS) md += `| ${g.name} | ${g.what} | ${count(g.name)} | ${count(g.name, 'PASS')} | ${count(g.name, 'FAIL')} | ${count(g.name, 'SKIP')} |\n`;
 md += `| **Total** | | **${count()}** | **${count(null, 'PASS')}** | **${count(null, 'FAIL')}** | **${count(null, 'SKIP')}** |\n`;
 for (const g of GROUPS) {

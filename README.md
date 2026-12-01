@@ -140,7 +140,7 @@ The game stores accounts and game history in Supabase.
 
 1. Create a Supabase project and put its URL and public (anon) key in `js/supabase-config.js`. Never put a service-role key in this repo.
 2. In the Supabase **SQL Editor**, run `sql/schema.sql` once.
-3. Then run `sql/migration-01.sql` through `sql/migration-05.sql`, in order.
+3. Then run `sql/migration-01.sql` through `sql/migration-06.sql`, in order.
 4. To give someone access to the analytics page, set `is_admin` to `true` on their row in the `profiles` table.
 
 ### Checking that everything works
