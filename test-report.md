@@ -1,16 +1,16 @@
 # REMEDIATE test report
 
-Run: 2026-12-01 11:30:40 UTC  
+Run: 2026-12-01 11:36:46 UTC<br>
 Command: `node tools/run-tests.js`
 
 ## Summary
 
 | Level | What it checks | Tests | Passed | Failed | Skipped |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Unit | one function or module at a time (scoring, adaptive rules, anti-cheat, analytics, lesson gate rules, login form rules) | 91 | 91 | 0 | 0 |
+| Unit | one function or module at a time (scoring, adaptive rules, anti-cheat, analytics, lesson gate rules, login form rules) | 106 | 106 | 0 | 0 |
 | Integration | modules working together (account + level + lecture gate, puzzle bank + rules + scoring) | 21 | 21 | 0 | 0 |
 | System | the whole site end to end without a browser (pages, files, links, full player journey, real Python puzzle check) | 36 | 36 | 0 | 0 |
-| **Total** | | **148** | **148** | **0** | **0** |
+| **Total** | | **163** | **163** | **0** | **0** |
 
 ## Unit tests
 
@@ -92,21 +92,36 @@ Command: `node tools/run-tests.js`
 | UNI-074 | UT-A3 parseCSV: header only gives no rows, empty text gives no rows | analytics-extra.test.js | PASS |
 | UNI-075 | UT-A4 level filter narrows every number | analytics-extra.test.js | PASS |
 | UNI-076 | UT-A8 same seed gives same data; analysis and report run end to end | analytics-extra.test.js | PASS |
-| UNI-077 | UT-E1 empty submission is rejected with the existing required-field message | submission.test.js | PASS |
-| UNI-078 | UT-E2 submission accepts 500 characters and rejects 501 | submission.test.js | PASS |
-| UNI-079 | UT-E3 required function definition is enforced only when requested | submission.test.js | PASS |
-| UNI-080 | wiring: game-room loads validate.js before calling the extracted submission validator | submission.test.js | PASS |
-| UNI-081 | timeout constant is 5000 ms | pyrunner.test.js | PASS |
-| UNI-082 | UT-E4: worker returns print output -> run() resolves with { out } and no err | pyrunner.test.js | PASS |
-| UNI-083 | UT-E5: worker returns a Python error -> run() resolves with { err } and the message | pyrunner.test.js | PASS |
-| UNI-084 | UT-E6: worker never replies -> TimeoutError after 5000 ms, old worker terminated, new one started | pyrunner.test.js | PASS |
-| UNI-085 | UT-E7: worker cannot be created -> failed is true and run() resolves with { sys } | pyrunner.test.js | PASS |
-| UNI-086 | UT-E7: worker reports a fatal load error -> failed is true and run() resolves with { sys } | pyrunner.test.js | PASS |
-| UNI-087 | UT-E7: a run waiting for Python gets { sys } as soon as loading fails | pyrunner.test.js | PASS |
-| UNI-088 | UT-E8: onChange is never called synchronously while the runner is being created | pyrunner.test.js | PASS |
-| UNI-089 | UT-E8: restart() terminates the old worker, ready stays false until the new worker is ready, onChange fires | pyrunner.test.js | PASS |
-| UNI-090 | UT-E8: onChange also fires when loading fails, and restart() clears the failure | pyrunner.test.js | PASS |
-| UNI-091 | UT-E8: the runner works without any hooks | pyrunner.test.js | PASS |
+| UNI-077 | UT-M1 settings defaults include audio, display, gameplay, and OS motion preference | mainmenu.test.js | PASS |
+| UNI-078 | UT-M2 settings merge saved values and nested keys, and invalid JSON falls back safely | mainmenu.test.js | PASS |
+| UNI-079 | UT-M3 settings apply calls onChange listeners and dispatches the settings event | mainmenu.test.js | PASS |
+| UNI-080 | UT-M4 shared settings load/apply, save drafts, and discard unsaved drafts | mainmenu.test.js | PASS |
+| UNI-081 | UT-M5 remember-me chooses a store and clears sb-* keys from the inactive store | mainmenu.test.js | PASS |
+| UNI-082 | UT-M6 pageUrl resolves the game room beside the current page URL | mainmenu.test.js | PASS |
+| UNI-083 | UT-M7 local lesson completion is scoped to the matching player ID | mainmenu.test.js | PASS |
+| UNI-084 | UT-M8 play routing handles new, promoted, completed, missing, and failed account data | mainmenu.test.js | PASS |
+| UNI-085 | UT-M9 ambient mute state persists as true/false strings and audio can start | mainmenu.test.js | PASS |
+| UNI-086 | UT-M10 header markup and hydration reflect signed-out, signed-in, admin, and analytics states | mainmenu.test.js | PASS |
+| UNI-087 | UT-B1 history is newest first, numbered chronologically, and scored/ranked per game | dashboard.test.js | PASS |
+| UNI-088 | UT-B2 score trend is chronological and accuracy ignores Run Test rows | dashboard.test.js | PASS |
+| UNI-089 | UT-B3 mistake breakdown maps wrong submits to categories and sorts worst first | dashboard.test.js | PASS |
+| UNI-090 | UT-B4 empty dashboard data has clean zero values without NaN | dashboard.test.js | PASS |
+| UNI-091 | dashboard page loads the dashboard helper after its score and puzzle dependencies | dashboard.test.js | PASS |
+| UNI-092 | UT-E1 empty submission is rejected with the existing required-field message | submission.test.js | PASS |
+| UNI-093 | UT-E2 submission accepts 500 characters and rejects 501 | submission.test.js | PASS |
+| UNI-094 | UT-E3 required function definition is enforced only when requested | submission.test.js | PASS |
+| UNI-095 | wiring: game-room loads validate.js before calling the extracted submission validator | submission.test.js | PASS |
+| UNI-096 | timeout constant is 5000 ms | pyrunner.test.js | PASS |
+| UNI-097 | UT-E4: worker returns print output -> run() resolves with { out } and no err | pyrunner.test.js | PASS |
+| UNI-098 | UT-E5: worker returns a Python error -> run() resolves with { err } and the message | pyrunner.test.js | PASS |
+| UNI-099 | UT-E6: worker never replies -> TimeoutError after 5000 ms, old worker terminated, new one started | pyrunner.test.js | PASS |
+| UNI-100 | UT-E7: worker cannot be created -> failed is true and run() resolves with { sys } | pyrunner.test.js | PASS |
+| UNI-101 | UT-E7: worker reports a fatal load error -> failed is true and run() resolves with { sys } | pyrunner.test.js | PASS |
+| UNI-102 | UT-E7: a run waiting for Python gets { sys } as soon as loading fails | pyrunner.test.js | PASS |
+| UNI-103 | UT-E8: onChange is never called synchronously while the runner is being created | pyrunner.test.js | PASS |
+| UNI-104 | UT-E8: restart() terminates the old worker, ready stays false until the new worker is ready, onChange fires | pyrunner.test.js | PASS |
+| UNI-105 | UT-E8: onChange also fires when loading fails, and restart() clears the failure | pyrunner.test.js | PASS |
+| UNI-106 | UT-E8: the runner works without any hooks | pyrunner.test.js | PASS |
 
 ## Integration tests
 

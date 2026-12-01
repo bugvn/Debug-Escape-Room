@@ -8,9 +8,27 @@ const path = require('path');
 const ROOT = path.join(__dirname, '..');
 const T = (d) => fs.readdirSync(path.join(ROOT, d)).filter((f) => f.endsWith('.test.js')).map((f) => d + '/' + f);
 
+const packageScripts = require(path.join(ROOT, 'package.json')).scripts;
+const unitPrefix = 'node --test ';
+const unitCommand = packageScripts['test:unit'] || '';
+if (!unitCommand.startsWith(unitPrefix)) throw new Error('package.json test:unit must use "node --test <test files>"');
+const unitFiles = unitCommand.slice(unitPrefix.length).trim().split(/\s+/).filter(Boolean);
+const systemRootFiles = new Set(['tests/project.test.js']);
+const rootTestFiles = fs.readdirSync(path.join(ROOT, 'tests'))
+  .filter((f) => f.endsWith('.test.js'))
+  .map((f) => 'tests/' + f);
+const unlistedUnitFiles = rootTestFiles.filter((f) => !systemRootFiles.has(f) && !unitFiles.includes(f));
+const missingUnitFiles = unitFiles.filter((f) => !fs.existsSync(path.join(ROOT, f)));
+if (unlistedUnitFiles.length || missingUnitFiles.length) {
+  const details = [];
+  if (unlistedUnitFiles.length) details.push('Add these top-level test files to package.json test:unit: ' + unlistedUnitFiles.join(', '));
+  if (missingUnitFiles.length) details.push('These test:unit files do not exist: ' + missingUnitFiles.join(', '));
+  throw new Error(details.join('\n'));
+}
+
 const GROUPS = [
   { name: 'Unit', what: 'one function or module at a time (scoring, adaptive rules, anti-cheat, analytics, lesson gate rules, login form rules)',
-    files: ['tests/adaptive.test.js', 'tests/score.test.js', 'tests/integrity.test.js', 'tests/analytics.test.js', 'tests/progress.test.js', 'tests/login.test.js', 'tests/lesson-extra.test.js', 'tests/analytics-extra.test.js', 'tests/submission.test.js', 'tests/pyrunner.test.js'] },
+    files: unitFiles },
   { name: 'Integration', what: 'modules working together (account + level + lecture gate, puzzle bank + rules + scoring)', files: T('tests/integration') },
   { name: 'System', what: 'the whole site end to end without a browser (pages, files, links, full player journey, real Python puzzle check)',
     files: ['tests/project.test.js', ...T('tests/system')] }
@@ -33,7 +51,7 @@ for (const g of GROUPS) {
 
 const count = (g, res) => rows.filter((r) => (!g || r.group === g) && (!res || r.result === res)).length;
 const stamp = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-let md = `# REMEDIATE test report\n\nRun: ${stamp}  \nCommand: \`node tools/run-tests.js\`\n\n## Summary\n\n| Level | What it checks | Tests | Passed | Failed | Skipped |\n| --- | --- | ---: | ---: | ---: | ---: |\n`;
+let md = `# REMEDIATE test report\n\nRun: ${stamp}<br>\nCommand: \`node tools/run-tests.js\`\n\n## Summary\n\n| Level | What it checks | Tests | Passed | Failed | Skipped |\n| --- | --- | ---: | ---: | ---: | ---: |\n`;
 for (const g of GROUPS) md += `| ${g.name} | ${g.what} | ${count(g.name)} | ${count(g.name, 'PASS')} | ${count(g.name, 'FAIL')} | ${count(g.name, 'SKIP')} |\n`;
 md += `| **Total** | | **${count()}** | **${count(null, 'PASS')}** | **${count(null, 'FAIL')}** | **${count(null, 'SKIP')}** |\n`;
 for (const g of GROUPS) {
