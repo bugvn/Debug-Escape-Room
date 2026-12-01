@@ -396,6 +396,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #22d3ee;outline-offse
 <script src="js/puzzles.js"></script>
 <script src="js/adaptive.js"></script>
 <script src="js/integrity.js"></script>
+<script src="js/validate.js"></script>
 <script>
 (() => {
 const $ = id => document.getElementById(id);
@@ -789,7 +790,6 @@ if (got.includes(id)) return toast(`Already solved. You have the ${P[id].reward[
 openPuzzle(id);
 }
 /* ---------- Puzzle pop-up = the submission form, one per puzzle ---------- */
-const MAX_CHARS = 500;
 const KW = /(#.*$)|("[^"]*"|'[^']*')|\b(def|return|for|in|if|else|elif|while|import|from|as|and|or|not|is|None|True|False|class|break|continue|pass|try|except|finally|raise|with|lambda)\b|\b([A-Za-z_]\w*)(?=\()|\b(\d+(?:\.\d+)?)\b/;
 function hl(line){
 let o = '', r = esc(line);
@@ -953,12 +953,7 @@ document.querySelectorAll('#sf-dots i').forEach((d, i) => d.classList.toggle('on
 function sfRunning(){ sfDlg({ tone:'violet', title:'RUNNING TEST', badge:'PLEASE WAIT', text: py.ready ? 'Running your code in Python...' : 'Loading Python, please wait...', buttons:[] }); }
 // Validation: missing field, required structure, length
 function validate(id){
-const v = $('ed').value;
-if (v.trim() === '') return { title:'SUBMISSION IS EMPTY', badge:'REQUIRED FIELD', text:'Your submission is empty. Write your fix in the form before submitting.' };
-const nd = P[id].needDef;
-if (nd && !new RegExp('def\\s+' + nd + '\\s*\\(').test(v)) return { title:'FUNCTION NOT FOUND', badge:'INVALID FORMAT', text:'Your code must define the function, starting with: def ' + nd + '(' };
-if (v.length > MAX_CHARS) return { title:'CODE IS TOO LONG', badge:'LENGTH LIMIT', text:`Your code is ${v.length} characters. The limit is ${MAX_CHARS}.` };
-return null;
+return validateSubmission($('ed').value, P[id].needDef);
 }
 function showInvalid(v){ sfDlg({ tone:'pink', title:v.title, badge:v.badge, text:v.text, buttons:[{ l:'↻ OK, FIX IT', k:'ghost', f:closeSf }] }); }
 function showFail(id, j){

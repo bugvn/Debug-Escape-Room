@@ -76,3 +76,5 @@ function createPyRunner(hooks) {
     run(code) { const p = chain.then(() => runOnce(code)); chain = p.catch(() => {}); return p; }
   };
 }
+
+if (typeof module !== 'undefined') module.exports = { createPyRunner };
